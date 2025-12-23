@@ -1,9 +1,7 @@
 FROM	alpine:3.22
 
 RUN	apk	update && apk upgrade && apk add \
-    # mariadb mariadb-client \
     wget \
-    # nginx \
     php83 \
     php83-fpm \
     php83-mysqli \

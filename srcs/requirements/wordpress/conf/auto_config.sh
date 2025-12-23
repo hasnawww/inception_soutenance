@@ -4,7 +4,6 @@ sleep 10
 
 mkdir -p /run/php
 
-# Read secrets from files
 if [ -f "$WP_ADMIN_PASSWORD_FILE" ]; then
     WP_ADMIN_PASSWORD=$(cat "$WP_ADMIN_PASSWORD_FILE")
 fi
@@ -13,7 +12,6 @@ if [ -f "$WP_ADMIN_EMAIL_FILE" ]; then
     WP_ADMIN_EMAIL=$(cat "$WP_ADMIN_EMAIL_FILE")
 fi
 
-# Read DB password from secret
 if [ ! -f /var/www/wordpress/wp-config.php ]; then
     DB_PASSWORD=$(cat /run/secrets/db_password)
     
