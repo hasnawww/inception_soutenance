@@ -1,0 +1,80 @@
+version: '3'
+
+services:
+  mariadb:
+    container_name: mariadb
+    networks:
+      - inception
+    build:
+      context: requirements/mariadb
+      dockerfile: Dockerfile
+    env_file: .env
+    volumes:
+      - mariadb:/var/lib/mysql
+      - ./secrets/db_root_password:/run/secrets/db_root_password:ro
+      - ./secrets/db_password:/run/secrets/db_password:ro
+    environment:
+      SQL_DATABASE: wordpress
+      SQL_USER: ilhasnao
+      SQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      SQL_PASSWORD_FILE: /run/secrets/db_password
+    restart: always
+    expose:
+      - "3306"
+
+  wordpress:
+    container_name: wordpress
+    build:
+      context: ./requirements/wordpress
+      dockerfile: Dockerfile
+    depends_on:
+      - mariadb
+    env_file: .env
+    volumes:
+      - wordpress:/var/www/wordpress
+      - ./secrets/wp_admin_password:/run/secrets/wp_admin_password:ro
+      - ./secrets/wp_admin_email:/run/secrets/wp_admin_email:ro
+      - ./secrets/db_password:/run/secrets/db_password:ro
+    environment:
+      WP_ADMIN_PASSWORD_FILE: /run/secrets/wp_admin_password
+      WP_ADMIN_EMAIL_FILE: /run/secrets/wp_admin_email
+    networks:
+      - inception
+    restart: always
+    expose:
+      - "9000"
+
+  nginx:
+    container_name: nginx
+    build:
+      context: requirements/nginx 
+      dockerfile: Dockerfile
+    depends_on:
+      - wordpress
+    env_file: .env
+    volumes:
+      - wordpress:/var/www/wordpress
+    networks:
+      - inception
+    ports:
+      - "443:443"
+    restart: always
+
+volumes:
+  wordpress:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/ilhasnao/data/wordpress
+
+  mariadb:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/ilhasnao/data/mariadb
+
+networks:
+  inception:
+    driver: bridge
