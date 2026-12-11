@@ -30,7 +30,6 @@ if [ ! -f /var/www/wordpress/wp-config.php ]; then
         --admin_email="$WP_ADMIN_EMAIL" \
         --path="/var/www/wordpress"
     
-    # Create a second user with a different username
     wp user create "contributor" "$WP_USER_EMAIL" \
         --role=author \
         --user_pass="$WP_USER_PASSWORD" \
